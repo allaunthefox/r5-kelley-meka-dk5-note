@@ -29,15 +29,15 @@ For `A, B, C ⊆ F_q^n` with `mu(A) ≥ 2^{-d}` (`d ≥ 1`), `mu(B), mu(C) ≥ 2
 | Algebra and logic of Theorem 1's 7 proof steps | Read line by line by an AI assistant in a separate session; multiple AI reviewer passes. **Not human- or kernel-verified.** |
 | Downstream LLM parameter chain | Checked against quoted passages by AI reviewers. Not independently re-derived in full by a human or a kernel. |
 | Literature / novelty | Stated bound not found in Kelley–Meka v6, Bloom–Sisask (2309.02353), Kelley–Lyu (2505.01587), LLM arXiv v1 (2602.09290), or Jaber et al. (2504.07006). **No external human expert has confirmed novelty.** The idea is a direct few-line asymmetric adaptation of BS Lemma 6 (folklore-adjacent). LLM's CCC 2026 camera-ready version has not been checked (arXiv has only v1). |
-| Numerical checks (`spot_check.py`) | Exact `Fraction` arithmetic over all linear subspaces and cosets on `F_2^n` (`n = 4, 5, 6`), including adversarial subspace-concentration stress cases and negative controls. Run automatically in CI (`.github/workflows/build-and-test.yml`). **Limits:** small-group tests only check the qualitative density-increment conclusion. In all 858 qualifying local test instances, codimension **1** already sufficed for the strict `1 + 3*eps/20` increment, so the script does **not** stress the asymptotic codimension formula (which has unspecified absolute constants `C_Ch, C_CS, c_0`). |
+| Numerical checks (`spot_check.py`) | Exact `Fraction` arithmetic over all linear subspaces and cosets on `F_2^n` (`n = 4, 5, 6`), including adversarial subspace-concentration stress cases and negative controls. Run locally (`python3 -B spot_check.py`); recorded output committed in `spot_check_output.txt`. **Limits:** small-group tests only check the qualitative density-increment conclusion. In all 858 qualifying local test instances, codimension **1** already sufficed for the strict `1 + 3*eps/20` increment, so the script does **not** stress the asymptotic codimension formula (which has unspecified absolute constants `C_Ch, C_CS, c_0`). |
 
 ## Files
 
 - `R5_dk5_note.tex` — self-contained LaTeX note (proof of Theorem 1 and LLM parameter chain).
-- `R5_dk5_note.pdf` — PDF built automatically from the `.tex` by GitHub Actions (after first CI run).
+- `R5_dk5_note.pdf` — compiled PDF (built from `R5_dk5_note.tex` with `pdflatex` / `tectonic`).
 - `spot_check.py` — Python 3 stdlib-only exact rational spot check and negative controls.
-- `spot_check_output.txt` — recorded output of `spot_check.py` (also refreshed by CI).
-- `.github/workflows/build-and-test.yml` — runs the spot check and compiles the PDF on each push to `main`.
+- `spot_check_output.txt` — recorded output of `spot_check.py`.
+- `build.sh` — runs `spot_check.py` and compiles `R5_dk5_note.pdf` with `pdflatex` (requires `pdflatex` installed locally).
 
 To run or build locally:
 

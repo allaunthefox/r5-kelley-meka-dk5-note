@@ -1,0 +1,4 @@
+n=4: 281 qualifying triples (of 700 sampled; 350 adversarial W-subspace stress cases); max minimal codim achieving strict 1+3*eps/20 = 1
+n=5: 297 qualifying triples (of 700 sampled; 350 adversarial W-subspace stress cases); max minimal codim achieving strict 1+3*eps/20 = 1
+n=6: 280 qualifying triples (of 700 sampled; 350 adversarial W-subspace stress cases); max minimal codim achieving strict 1+3*eps/20 = 1
+SPOT_CHECK_PASS: all 858 qualifying instances satisfied the strict 1+3*eps/20 subspace increment by exhaustive enumeration of linear subspaces and cosets in exact Fraction arithmetic; negative controls passed. NOT a proof of asymptotic codim.

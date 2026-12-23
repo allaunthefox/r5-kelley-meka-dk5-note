@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\codim}{\operatorname{codim}}
+
+\title{A $dk^{5}$ bound in Kelley--Meka's asymmetric\\ structure-versus-pseudorandomness theorem,\\ with an application to GHZ-supported parallel repetition}
+\author{GitHub: \texttt{allaunthefox}}
+\date{Draft --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\small\textbf{Status: unverified research note.} This draft was derived by AI agents under the author's direction and reviewed by AI reviewers. The author has \emph{not} independently hand-verified or kernel-verified the proof. It is unrefereed and should not be cited as established mathematics without independent verification.}}
+\end{center}
+
+
+\begin{abstract}
+\sloppy
+Let $A,B,C \subseteq \F_q^n$ with $\mu(A)\ge 2^{-d}$ ($d\ge 1$), $\mu(B),\mu(C)\ge 2^{-k}$ ($k\ge 1$), and $\langle \mu_A*\mu_B,\mu_C\rangle \ge 1+\varepsilon$ for some $\varepsilon\in(0,1]$. Kelley and Meka (arXiv:2302.05537v6, Theorem~4.10) prove a density increment of $1+\varepsilon/8$ on an affine subspace of codimension $O(dk^7/\varepsilon^6 + dk^3\log(2/\varepsilon)^4/\varepsilon^6)$. We observe that Bloom and Sisask's replacement device (arXiv:2309.02353, Lemma~6), introduced by them in the symmetric $3$-AP setting, applies directly to the asymmetric witness $\phi=\mu_A*\mu_B$. This gives a subspace density increment of $1+3\varepsilon/20$ with codimension
+\[
+O\!\left(\varepsilon^{-4}dk\,(k+\log(2/\varepsilon))^{2}(d+k+\log(2/\varepsilon))^{2}\right),
+\]
+which is $O(dk^5+d^3k^3)$ for fixed $\varepsilon$ and improves Kelley's and Meka's codimension whenever $d\le k^2$. We have not found this stated bound in the literature.
+
+As an application, we improve Theorem~4.2(ii) of Liu, Lovett, and Mittal (arXiv:2602.09290v1, GHZ-supported parallel repetition) from $r=d^8\varepsilon^{-O(1)}$ to $r=O(\varepsilon^{-5}d^6)$. Combined with the existing 2023 Bloom--Sisask bound for their part~(i), their Theorem~4.2 holds at $r=d^6\varepsilon^{-O(1)}$. Tracking the parameter chain lowers the spreadness parameters of their Lemmas~5.5 and~6.2 and Proposition~5.6 from $O_\varepsilon(d^{16})$ to $O_\varepsilon(d^{11})$, and improves the exponent $c$ in their bound $\mathrm{val}(G^{\otimes n}) \le \exp(-n^c)$ from $1/(40C)$ to $1/(30C)$, with $C$ their own constant. The latter gain is a constant-factor improvement only: the qualitative shape $\exp(-n^{\varepsilon^{O(1)}})$ is unchanged.
+\end{abstract}
+
+\section{Introduction and statement}
+
+\subsection{Setup and Kelley's and Meka's norms}
+
+Let $G=\F_q^n$ with uniform measure $\E$, and write $\mu_X := 1_X/\mu(X)$ for the mean-one density of a set $X\subseteq G$. We use the convolutions and correlation
+\[
+(f*g)(x)=\E_y\,f(y)g(x-y),\qquad (f\circ g)(x)=\E_y\,f(y)g(x+y),\qquad \langle f,g\rangle=\E\,f\bar g ,
+\]
+so $\widehat{f*g}=\hat f\hat g$ and $\mu_V = \mu(V)^{-1}1_V$. Write $L(\beta):=\log(2/\beta)$ with natural logarithm $\log$ (and $\log_2$ for base $2$).
+
+Kelley and Meka \cite{KM} define, for nonnegative $f$ (eq.~(2) of arXiv:2302.05537v6):
+\[
+\|f\|_{*,k} := \max_{\substack{B,C\subseteq G\\ \|B\|_\infty,\|C\|_\infty\le 2^k,\ |B|,|C|\ge 2^{-k}|G|}} \langle B*C, f\rangle ,
+\]
+where in their notation $B,C$ are mean-one normalized densities of the subsets. Replacing $B$ by $-B$ shows this equals $\max \langle \mu_A*\mu_B,\mu_C\rangle$ over the same density bounds. Define also $\|A\|_{\perp,r}$ as the maximum relative density of $A$ on affine subspaces of codimension at most $r$.
+
+Theorem~4.10 of \cite{KM} states (paraphrased): if $|A|\ge 2^{-d}|G|$ and $\|A\|_{*,k}\ge 1+\varepsilon$ for some $k\ge 1$, then $\|A\|_{\perp,r}\ge 1+\varepsilon/8$, where $r=O(dk^7)$ for $\varepsilon\ge 1$ and $r=O(dk^7/\varepsilon^6+dk^3\log(2/\varepsilon)^4/\varepsilon^6)$ for $\varepsilon<1$. (Their simplified Theorem~2.8 prints the increment as ``$1+8\varepsilon$'', an apparent typographical error for $\varepsilon/8$; the FOCS version is cited as Proposition~4.10 in later work.) Throughout, theorem numbering for \cite{KM} follows arXiv:2302.05537v6.
+
+\subsection{Main theorem}
+
+\begin{theorem}\label{thm:main}
+Let $A,B,C\subseteq G=\F_q^n$ satisfy $\mu(A)\ge 2^{-d}$ ($d\ge 1$), $\mu(B),\mu(C)\ge 2^{-k}$ ($k\ge 1$), and $\langle \mu_A*\mu_B,\mu_C\rangle \ge 1+\varepsilon$ with $\varepsilon\in(0,1]$. Put
+\[
+p':=\max\!\left(\left\lceil \frac{4k}{\varepsilon}\right\rceil,\ \left\lceil \frac{6}{\varepsilon}\ln\frac{128}{\varepsilon}\right\rceil\right),
+\qquad
+t:=\left\lceil \frac{d+k}{2}+\log_2\frac{20}{\varepsilon}\right\rceil .
+\]
+Then there is a subspace $V\le G$ such that
+\[
+\begin{aligned}
+\codim V &\le C_{\mathrm{Ch}}\Big(\log(2/c_0)+2^{12}C_{\mathrm{CS}}\,\varepsilon^{-2}t^2(2+p'd)(2+p'k)\Big)\\
+&=O\!\left(\varepsilon^{-4}dk(k+\log(2/\varepsilon))^{2}(d+k+\log(2/\varepsilon))^{2}\right)
+\end{aligned}
+\]
+and
+\[
+\|\mu_V*\mu_A\|_\infty \ \ge\ 1+\frac{3\varepsilon}{20}\ \ge\ 1+\frac{\varepsilon}{8}.
+\]
+In particular, $\|A\|_{*,k}\ge 1+\varepsilon$ implies $\|A\|_{\perp,r}\ge 1+\varepsilon/8$ with $r=\codim V$. For fixed $\varepsilon$, $\codim V = O(dk^5+d^3k^3)$.
+\end{theorem}
+
+The proof is self-contained given three standard external inputs, stated here for reference. In (CS), $c_0,C_{\mathrm{CS}}>0$ and in (Ch), $C_{\mathrm{Ch}}>0$ are absolute constants, and $\Delta_{1/2}(X):=\{\gamma\in \widehat G : |\hat\mu_X(\gamma)|\ge 1/2\}$.
+
+\paragraph{(CS) Almost-periodicity} (Schoen--Sisask \cite[Theorem~3.2]{SS}, in the form of Raghavan \cite[Theorem~3.4]{R}).
+For every $\varepsilon_0>0$ and integer $t\ge 1$, and sets $A_1,A_2,U\subseteq G$ of densities $\alpha_1,\alpha_2$, there exists $X\subseteq G$ with
+\[
+\mu(X)\ge c_0 \exp\!\big(-C_{\mathrm{CS}}\varepsilon_0^{-2}t^2 L(\alpha_1)L(\alpha_2)\big),
+\qquad
+\Big\|\mu_X^{(t)}*\mu_{A_1}\circ\mu_{A_2}*1_U-\mu_{A_1}\circ\mu_{A_2}*1_U\Big\|_\infty \le \varepsilon_0 ,
+\]
+where $\mu_X^{(t)}$ is the $t$-fold convolution.
+
+\paragraph{(Ch) Chang's lemma} (\cite[Lemma~3.5]{R}; \cite[Lemma~4.36]{TV}).
+$\codim \Delta_{1/2}(X)^\perp \le C_{\mathrm{Ch}}\,L(\mu(X))$.
+
+\paragraph{(Sift) Sifting} (\cite[Lemma~4.9]{KM}).
+Let $A,B\subseteq G$ have densities $\delta_A,\delta_B$, let $f\ge 0$, and let $m\ge 2$ be an integer. Then there exist $A'\subseteq A$ and $B'\subseteq B$ with
+\[
+\langle A'\star B',\,f\rangle \le 2\langle (A\star B)^{\wedge m},\,f\rangle,
+\qquad
+|A'|\ge \tfrac14 \delta_A^m |G|,\qquad |B'|\ge \tfrac14 \delta_B^m |G|,
+\]
+where $D\star E$ denotes the mean-one density of $a-b$ for independent $a\sim\mu_A$, $b\sim\mu_E$ and $D^{\wedge m}=D^m/\E[D^m]$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\tilde B:=-B$ and $\phi:=\mu_A*\mu_B$. Then $\phi\ge 0$, $\E\phi=1$, $\phi=\mu_{\tilde B}\circ\mu_A$, and $\langle \phi,\mu_C\rangle\ge 1+\varepsilon$. Note that for independent $a\sim\mu_A$, $\tilde b\sim\mu_{\tilde B}$, the mean-one density of $a-\tilde b$ evaluated at $x$ is $\E_y\mu_{\tilde B}(y)\mu_A(x+y)=\phi(x)$; thus $\phi$ is precisely the normalized $A\star\tilde B$ appearing in (Sift), and similarly $\nu:=\mu_{\tilde B'}\circ\mu_{A'}$ below is the normalized $A'\star\tilde B'$.
+
+\emph{Step 1 (H\"older).} Let $p:=\lceil 4k/\varepsilon\rceil$. Then
+\[
+1+\varepsilon \le \langle \phi,\mu_C\rangle \le \|\phi\|_p\,\|\mu_C\|_{p/(p-1)} = \|\phi\|_p\,\mu(C)^{-1/p} \le \|\phi\|_p\,2^{k/p} \le \|\phi\|_p\,2^{\varepsilon/4}.
+\]
+On $[0,1/4]$, convexity of $2^x$ below its secant line gives $2^x\le 1+4(2^{1/4}-1)x\le 1+0.757x$, so $2^{\varepsilon/4}\le 1+0.19\varepsilon$ on $(0,1]$. Hence
+\[
+\|\phi\|_p \ge \frac{1+\varepsilon}{1+0.19\varepsilon} \ge 1+0.68\varepsilon \ge 1+\frac{\varepsilon}{2},
+\]
+where the middle inequality is equivalent to $0.13\varepsilon \ge 0.1292\varepsilon^2$, valid for all $\varepsilon\le 1.006$. Since $p'\ge p$, monotonicity on a probability space gives $\|\phi\|_{p'}\ge 1+\varepsilon/2$.
+
+\emph{Step 2 (Sifting).} Let $S:=\{x:\phi(x)\ge 1+\varepsilon/4\}$ and apply (Sift) to $(A,\tilde B)$ with $m=p'$ and $f:=1_{G\setminus S}$. Since $p'\ge 4k/\varepsilon \ge 4$ and $k\ge 1$, we have $p'\ge 4$. The subsets $A',\tilde B'$ satisfy $L(\mu(A'))=\log(2/\mu(A'))\le \log 8+p'd\log 2 \le 2+p'd$ (as $p'd\ge 4$), and likewise $L(\mu(\tilde B'))\le 2+p'k$. Using $\nu=\mu_{\tilde B'}\circ\mu_{A'}=A'\star\tilde B'$ and $\phi=A\star\tilde B$,
+\[
+\nu(G\setminus S)
+\le 2\frac{\E[\phi^{p'}1_{\{\phi<1+\varepsilon/4\}}]}{\|\phi\|_{p'}^{p'}}
+\le 2\left(\frac{1+\varepsilon/4}{1+\varepsilon/2}\right)^{p'}
+\le 2e^{-\varepsilon p'/6} \le \frac{\varepsilon}{64},
+\]
+where $(1+\varepsilon/4)/(1+\varepsilon/2)=1-\frac{\varepsilon/4}{1+\varepsilon/2}\le 1-\varepsilon/6$ on $(0,1]$, and the last inequality uses $\varepsilon p'/6\ge \ln(128/\varepsilon)$. Thus $\nu(S)\ge 1-\varepsilon/64$.
+
+\emph{Step 3 (Almost-periodicity).} Apply (CS) with $(A_1,A_2,U):=(\tilde B',A',-S)$ and $\varepsilon_0:=\varepsilon/64$. Set $\rho:=\mu_X^{(t)}*\nu$. Since for any $h\ge 0$ we have $(h*1_{-S})(0)=\E_y h(y)1_{-S}(-y)=\E[h1_S]$, associativity of convolution gives $(\mu_X^{(t)}*(\nu*1_{-S}))(0)=(\rho*1_{-S})(0)=\E[\rho 1_S]$. Applying the $L^\infty$ estimate of (CS) at the point $0$ yields
+\[
+\E[\rho 1_S] \ \ge\ \nu(S)-\frac{\varepsilon}{64} \ \ge\ 1-\frac{\varepsilon}{32},
+\qquad
+L(\mu(X)) \le \log(2/c_0)+2^{12}C_{\mathrm{CS}}\varepsilon^{-2}t^2 L(\mu(\tilde B'))L(\mu(A')) .
+\]
+
+\emph{Step 4 (Replace $1_S$ by $\phi$; Bloom--Sisask).} Because $\phi\ge (1+\varepsilon/4)1_S$ pointwise and $\E\rho=1$,
+\[
+\langle \rho,\phi\rangle \ \ge\ (1+\varepsilon/4)\,\E[\rho 1_S] \ \ge\ (1+\varepsilon/4)(1-\varepsilon/32) \ \ge\ 1+\frac{\varepsilon}{5},
+\]
+where the last inequality reduces to $\frac{3}{160}\varepsilon \ge \frac{\varepsilon^2}{128}$, which holds for all $\varepsilon\le 2.4$.
+
+\emph{Step 5 (Chang's lemma with the trivial tail bound).} Let $V:=\Delta_{1/2}(X)^\perp$. For a subspace $V$, $\hat\mu_V=1_{V^\perp}$ and $V^\perp$ (the annihilator in $\widehat G$) contains $\Delta_{1/2}(X)$, so $|\hat\mu_X(\gamma)|<1/2$ for $\gamma\notin V^\perp$. Since $\hat\rho=\hat\mu_X^{\,t}\hat\nu$, Parseval gives
+\[
+\begin{aligned}
+\left|\langle \mu_V*\rho,\phi\rangle-\langle \rho,\phi\rangle\right|
+&= \left|\sum_{\gamma\notin V^\perp} \hat\mu_X(\gamma)^t\,\hat\nu(\gamma)\,\overline{\hat\phi(\gamma)}\right|
+\le 2^{-t}\sum_{\gamma}|\hat\nu(\gamma)||\hat\phi(\gamma)|.
+\end{aligned}
+\]
+Now $|\hat\nu(\gamma)|\le \E\nu=1$, and $|\hat\phi(\gamma)|=|\hat\mu_A(\gamma)||\hat\mu_B(\gamma)|$, so by Cauchy--Schwarz
+\[
+\sum_\gamma |\hat\nu(\gamma)||\hat\phi(\gamma)| \ \le\ \sum_\gamma |\hat\mu_A(\gamma)||\hat\mu_B(\gamma)| \ \le\ \|\mu_A\|_2\|\mu_B\|_2 = \mu(A)^{-1/2}\mu(B)^{-1/2} \le 2^{(d+k)/2}.
+\]
+By the definition of $t$, $2^{-t}2^{(d+k)/2}\le \varepsilon/20$. Combining with Step~4 gives $\langle \mu_V*\rho,\phi\rangle \ge 1+\varepsilon/5-\varepsilon/20 = 1+3\varepsilon/20$. Crucially, this tail bound depends only on $d$ and $k$, not on the sifted densities of $A',\tilde B'$ --- this is Bloom and Sisask's ``relatively trivial bound'' applied to the asymmetric witness.
+
+\emph{Step 6 (Read-off).} Convolution is commutative, and $E\rho=1$ gives $\langle \rho,h\rangle=\E[\rho h]\le \|h\|_\infty$. Also, convolution with the mean-one nonnegative density $\mu_B$ is an average of translates and hence does not increase the supremum norm. Therefore
+\[
+1+\frac{3\varepsilon}{20} \le \langle \mu_V*\rho,\phi\rangle = \langle \rho,\mu_V*\phi\rangle \le \|\mu_V*\phi\|_\infty = \|(\mu_V*\mu_A)*\mu_B\|_\infty \le \|\mu_V*\mu_A\|_\infty .
+\]
+Since $\|\mu_V*\mu_A\|_\infty=\max_{x\in G}\mu_A(x+V)/\mu(A)$ is the maximum relative density of $A$ on cosets of $V$ --- which are affine subspaces of codimension $\codim V$ --- we also obtain $\|A\|_{\perp,\codim V}\ge 1+3\varepsilon/20$. Since $3/20>1/8$, this proves both stated density conclusions.
+
+\emph{Step 7 (Codimension).} By (Ch), $\codim V\le C_{\mathrm{Ch}}L(\mu(X))$, giving the explicit expression in the theorem. Since $p'd\ge 4$ and $p'k\ge 4$, we have $(2+p'd)(2+p'k)=O(p'^2dk)$. Substituting $p'=O(\varepsilon^{-1}(k+\log(2/\varepsilon)))$ and $t=O(d+k+\log(2/\varepsilon))$ gives the stated asymptotic bound, which simplifies at fixed $\varepsilon$ to $O(dk^3(d+k)^2)=O(dk^5+d^3k^3)$.
+\end{proof}
+
+\begin{remark}[Comparison with Theorem~4.10 of \cite{KM} and scope]
+For $\varepsilon\le 1$, Theorem~\ref{thm:main} improves \cite[Theorem~4.10]{KM} whenever $d\le k^2$, replacing $dk^7/\varepsilon^6$ by $O(\varepsilon^{-4}dk(k+\log(2/\varepsilon))^2(d+k+\log(2/\varepsilon))^2)$; at $k=d$ and fixed $\varepsilon$ this is $d^6$ versus $d^8$. For $\varepsilon>1$ the theorem is only stated on $(0,1]$ and gives no improvement over the $O(dk^7)$ bound of \cite{KM}. For three-term arithmetic progressions themselves, substituting this step into the asymmetric route yields an $L^{11}$-type codimension exponent, which is weaker than the best existing $L^4$-type bounds for $3$-APs; the value of Theorem~\ref{thm:main} is in the asymmetric regularity/spreadness formulation and its direct downstream uses.
+\end{remark}
+
+\section{Application: Liu--Lovett--Mittal spreadness parameters}
+
+In \cite{LLM}, the authors prove $\mathrm{val}(G^{\otimes n})\le \exp(-n^c)$ for $3$-player games $G$ with $\mathrm{val}(G)<1$ whose query distribution is uniform on $\{(x,y,z):x+y+z=0\}\subseteq \F_2^3$. All quotations and labels below are from \cite[arXiv:2602.09290v1]{LLM}; theorem numbering for \cite{KM} inside their paper follows the FOCS numbering (e.g., their ``[KM23, Proposition~4.10]'' is Theorem~4.10 of arXiv:2302.05537v6). Following their Def.~3.7, $\varphi_A=1_A/\E[1_A]=\mu_A$, and by their Fact~3.6, $\langle \varphi_A*\varphi_B,\varphi_C\rangle$ is symmetric in $A,B,C$ (in their correlation-style convolution). Their Def.~4.1 of $(r,\varepsilon)$-algebraic spreadness inside $V=\F_2^n$ is exactly $\|A\|_{\perp,r}\le 1+\varepsilon$.
+
+Their Theorem~4.2 states that for $d\ge 1$, $\epsilon\in(0,1/4)$, there exists $r=d^8\epsilon^{-O(1)}$ and $\delta=\Omega(\epsilon)$ such that for $A,B,C\subseteq \F_2^n$ each of size $\ge 2^{-d}|F_2^n|$:
+(i) if at least two of $A,B,C$ are $(r,\delta)$-algebraically spread, then $|\langle \varphi_A*\varphi_B,\varphi_C\rangle-1|\le \epsilon$;
+(ii) if at least one of $A,B,C$ is $(r,\delta)$-algebraically spread, then $\langle \varphi_A*\varphi_B,\varphi_C\rangle\le 1+\epsilon$.
+
+\begin{corollary}\label{cor:llm42}
+Part (ii) of \cite[Theorem~4.2]{LLM} holds with $\delta=\varepsilon/8$ and
+\[
+r=\left\lceil C_1\,\varepsilon^{-4}d^2(d+\log(2/\varepsilon))^4\right\rceil = O(\varepsilon^{-5}d^6),
+\]
+for an absolute constant $C_1$. The form $O(\varepsilon^{-4}d^6)$ is valid for $\varepsilon\ge 2^{-d}$.
+
+More generally, with one spread set of density $\ge 2^{-d}$ and the other two sets of densities $\ge 2^{-k}$ ($k\ge 1$), part (ii) holds with
+$r=O(\varepsilon^{-4}dk(k+\log(2/\varepsilon))^2(d+k+\log(2/\varepsilon))^2)$.
+\end{corollary}
+
+\begin{proof}
+By Fact~3.6 of \cite{LLM}, relabel so $A$ is the $(r,\delta)$-spread set. Suppose $\langle \varphi_A*\varphi_B,\varphi_C\rangle>1+\varepsilon$. Theorem~\ref{thm:main} (applicable since $0<\varepsilon\le 1$ for $\varepsilon\in(0,1/4)$) gives a subspace $V$ with $\codim V\le r'$ where
+$r'=O(\varepsilon^{-4}dk(k+\log(2/\varepsilon))^2(d+k+\log(2/\varepsilon))^2)$,
+on which the relative density of $A$ is at least $1+3\varepsilon/20$. Taking $C_1$ sufficiently large ensures $r'\le r$ in the stated bounds. Because cosets of $V$ have codimension $r'\le r$, $(r,\delta)$-spreadness of $A$ implies this relative density is at most $1+\varepsilon/8$. Since $1+3\varepsilon/20=1+0.15\varepsilon>1+0.125\varepsilon=1+\varepsilon/8$ strictly for all $\varepsilon>0$, this is a contradiction. At $k=d$, $\log(2/\varepsilon)^4=O(\varepsilon^{-1})$ on $(0,1]$ gives $r=O(\varepsilon^{-5}d^6)$, and $\log(2/\varepsilon)=O(d)$ when $\varepsilon\ge 2^{-d}$ gives $r=O(\varepsilon^{-4}d^6)$.
+\end{proof}
+
+\paragraph{Part (i) is at $d^6$ from the 2023 literature (not a new contribution here).}
+Footnote~10 of \cite{LLM} derives part~(i) via H\"older's inequality with exponent $k=d$ from \cite[Proposition~2.16]{KM}, which requires $r\ge d^4k^4/\varepsilon^c$. The proof of Proposition~2.16 applies Theorem~2.11 of \cite{KM} (giving $\|A\star A\|_{k'}\ge 1+\Omega(\eta)$ for some $k'\le O(k/\eta)$) and then Theorem~4.6 of \cite{KM}. Replacing Theorem~4.6 by Bloom and Sisask's density-increment lemma \cite[Lemma~6]{BS}, which costs codimension $\ll L(\alpha)^2L(\alpha_1)L(\alpha_2)$ with sifted densities satisfying $L(\alpha_1),L(\alpha_2)=O(dk')$, yields codimension $\varepsilon^{-O(1)}d^4k^2$ in Proposition~2.16. At $k=d$ this is $d^6\varepsilon^{-O(1)}$ using only 2023 results. Consequently, Theorem~4.2 of \cite{LLM} holds in full at $r=d^6\varepsilon^{-O(1)}$ and $\delta=\Omega(\varepsilon)$.
+
+\subsection{The parameter chain}
+
+Write $r=O_\varepsilon(d^e)$ for the spreadness parameter in \cite[Lemmas~5.5 and~6.2 and Proposition~5.6]{LLM}, which in \cite{LLM} have $e=16$.
+
+\paragraph{Lemma 5.4: $e=16\to 11$.}
+Lemma~5.4 states $s=(r^8+d^8)\varepsilon^{-O(1)}$ and begins by choosing $s,\delta$ so that Theorem~4.2 holds with parameters $r+d$ and $\varepsilon/4$. Its conclusion is used in Lemma~5.5 only to guarantee that $f$ is $(Cd^2,\gamma)$-combinatorially spread and has $(Cd,\gamma)$-lower bounded left marginals (from \cite[Theorem~2.1]{FHHK}, quoted as Theorem~5.3 of \cite{LLM}), so $r=Cd^2$ for a constant $C=C(\varepsilon/10,4)$. Lemma~5.4 makes three uses of Theorem~4.2 with base density parameter $r+d$ and error $\varepsilon/4$:
+\begin{enumerate}
+\item ($|E[f]-\alpha_Z|\le (\varepsilon/4)\alpha_Z$, via part~(i)): $Y,Z$ of density $2^{-d}$ are spread and $X$ has density $2^{-d}$, so by the $d^6$ form above the cost is $d^6=O_\varepsilon(d^8)$.
+\item (Combinatorial spreadness, via part~(ii)): $S,T$ have size $\ge 2^{-(r+d)}|V|$ and the spread set is $Z$ with density $\ge 2^{-d}$. By Fact~3.6, $\langle \varphi_S*\varphi_T,\varphi_Z\rangle=\langle \varphi_Z*\varphi_S,\varphi_T\rangle$, so Corollary~\ref{cor:llm42} in its asymmetric form applies with $d_A=d$ and $k=r+d\asymp Cd^2$. The cost is
+\[
+O_\varepsilon\!\left(d(r+d)(r+d+\log)^2(d+r+d+\log)^2\right) = O_\varepsilon\!\left(d(r+d)^5\right)=O_\varepsilon(d^{11}).
+\]
+Note $\delta$ for spreadness must be taken $\le (\varepsilon/4)/8$, which is absorbed in $O_\varepsilon$.
+\item (Lower-bounded marginals, via part~(i)): $Y,Z$ of density $2^{-d}$ are spread and $A$ has density $\ge 2^{-(r+d)}$. By the general form of part~(i) above (H\"older at exponent $k=r+d$, with the BS-based $d^4k^2$ estimate), the cost is $d^4k^2=O_\varepsilon(d^8)$.
+\end{enumerate}
+Alternatively, use~3 only needs $r_3=Cd$, which Lemma~5.5's left-marginal requirement actually asks for; at $r_3=Cd$, even Kelley's and Meka's original $d^4k^4$ estimate gives $O_\varepsilon(d^8)$, so $e=11$ follows from Theorem~\ref{thm:main} alone. Taking the maximum of the three costs gives $s=O_\varepsilon(d^{11})$.
+
+\paragraph{Lemmas 5.5 and 6.2, and Proposition 5.6: $O_\varepsilon(d^{16})\to O_\varepsilon(d^{11})$.}
+Each of these results states $r=O_\varepsilon(d^{16})$ and obtains its spreadness hypothesis from the previous result with $\varepsilon$ replaced by $\varepsilon^2/5$ (Proposition~5.6) or $\varepsilon/2$ (Lemma~6.2); these polynomial changes in $\varepsilon$ are absorbed into $O_\varepsilon$. Checking their proofs as given in \cite{LLM}, spreadness enters Lemma~5.5 only through Lemma~5.4 (via Theorem~5.3 for the triangle and $5$-edge graph, for which all three of $f,g,h$ are spread by symmetry), Proposition~5.6 uses only the conclusions of Lemma~5.5, and Lemma~6.2 uses spreadness only through Lemma~6.5 (which follows directly from Proposition~5.6). Hence all three hold with $r=O_\varepsilon(d^{11})$. The additional requirements $1\le d\le o(n)$ and $\dim V\ge n-o(n)$ of Lemma~6.2 do not depend on $r$.
+
+\paragraph{Lemma 4.9, Corollary 4.10, and Proposition 4.3: $\log^{16}\to\log^{12}$.}
+Lemma~4.9 of \cite{LLM} takes $r'=O(\log_2(1/\kappa)^8)$, where Theorem~4.2 is called with density parameter $d\leftarrow \log_2(2/\kappa)$ and $\kappa=2^{-O(\log_2(1/(\eta\alpha))^2)}\cdot\alpha_{XY}$, giving $r'=O(\log_2(1/(\eta\alpha))^{16})$. There all three sets have density $\ge\kappa/2$, and part~(i) is used for the $9/10$ lower bound (with all three sets spread). With the symmetric $d^6$ bound, $r'=O(\log_2(1/\kappa)^6)=O(\log_2(1/(\eta\alpha))^{12})$, and the additive term $\varepsilon^{-3}\log_2(1/(\eta\alpha))^{22}$ in Corollary~4.10 becomes $\varepsilon^{-3}\log_2(1/(\eta\alpha))^{18}$. Proposition~4.3's conclusion $\dim(V_i)\ge \dim(V)-r\varepsilon^{-3}\log_2(4/\alpha)^{C_\eta}$ holds with the \emph{same} constant $C_\eta$, because its only external inputs are made pointwise stronger. Whether the internal constant $C_\eta$ can also be reduced is not claimed here.
+
+\paragraph{Lemma 6.7 and Theorems 1.1, 6.1, and 7.1: exponent $1/(40C)\to 1/(30C)$.}
+In the proof of Lemma~6.7 of \cite{LLM}, the authors set $d=n^{1/20}$ with $r=O_\varepsilon(d^{16})$, let $C=C_\eta$ be the constant from Proposition~4.3, set $d_0=d^{1/C}=n^{1/(20C)}$ and $\alpha\ge 4\cdot 2^{-d_0}$, and record
+\[
+\begin{aligned}
+\dim(V_t)&\ge n-r\delta^{-3}\log_2(4/\alpha)^C=n-O(d^{17})\ge n-o(n),\\
+|E_t|,|F_t|,|G_t|&\ge 2^{-\log_2(4/\alpha)^C}|V_t|\ge 2^{-d}|V_t|,
+\end{aligned}
+\]
+yielding $c(\varepsilon)=1/(40C)$. Writing $d=n^a$ and $r=O_\varepsilon(d^e)$, the binding constraints in this argument are:
+\begin{itemize}
+\item codimension and left-marginal sizes ($o(n)$ codimension loss): $d^{e+1}\log(4/\alpha)^C=O(d^{e+1})=o(n)$, i.e.\ $a(e+1)<1$;
+\item the density hypothesis of Lemma~6.7 against $\alpha\ge 4\cdot 2^{-d_0}$: $2^{-n^c}\le 4\cdot 2^{-n^{a/C}}$, satisfied when $c<a/C$;
+\item Lemma~6.2's $d=o(n)$ ($a<1$, implied by $a(e+1)<1$ for $e\ge 1$) and the $\S7$ size condition $|T|\ge 2^{3n-o(n)}$ (which follows from $n-\dim V_t=o(n)$ and $d=o(n)$ as written there).
+\end{itemize}
+Following LLM's own parameter-choice convention, we take $a=1/(e+4)$ and $c=a/(2C)$ (which satisfies $a(e+1)=(e+1)/(e+4)<1$ for all $e\ge 1$, and $a<1$). At $e=16$ this reproduces LLM's $a=1/20$ and $c=1/(40C)$. At $e=11$ it gives $a=1/15$ and $c=1/(30C)$ with LLM's own constant $C=C_\eta$: indeed $a(e+1)=12/15=4/5<1$. Allowing maximal slack under the same constraints, the supremum of admissible $c$ moves from $1/(17C)$ to $1/(12C)$.
+
+By Lemma~3.13 of \cite{LLM}, $\mathrm{val}(G^{\otimes n})\le \alpha^{c(G)}$ when the product-event condition holds for measure $\ge\alpha$; applied at $\alpha=2^{-n^{c_{6.7}}}$ this gives $\mathrm{val}(G^{\otimes n})\le \exp(-\Omega_G(n^{c_{6.7}}))$, and in LLM's own convention (absorbing the $\Omega_G$ constant into the exponent, as for their $1/(40C)$) Theorem~6.1 and Theorem~1.1 of \cite{LLM} hold with $c=1/(30C)$. Section~7 of \cite{LLM} states that Lemma~7.2 follows the proof of Section~6, so the exponent of Theorem~7.1 improves in the same $4/3$ ratio: specifically, LLM's proof uses Lemma~7.5 at parameter $\varepsilon/2$ with constant $c/2$, and Lemma~7.5 uses Lemma~7.2 at $\varepsilon/2$, so $c_{7.1}(\varepsilon)=c_{7.2}(\varepsilon/4)/2$ with the same $4/3$ improvement ratio.
+
+\section{Remarks}
+
+\begin{remark}[Kelley--Lyu]
+Kelley and Lyu \cite{KL} improve the \emph{sifting} step for $U(2,k)$ grid norms of bipartite graphs. Theorem~\ref{thm:main} improves the \emph{almost-periodicity tail} step of Kelley--Meka, and the two mechanisms are orthogonal. Combining them would require additive-setting sifting improvements of the kind Kelley and Lyu leave open.
+\end{remark}
+
+\begin{remark}[Why a $dk^3$ energy-split bound does not follow by this route]
+One might try to reduce $t$ to $O(1)$ by replacing the trivial tail bound $\sum|\hat\nu||\hat\phi|\le 2^{(d+k)/2}$ with a Cauchy--Schwarz energy split into convolution energies on the sifted $A$-side and $\tilde B$-side (an idea related to the refinement after Lemma~6 of \cite{BS}, controlled via doubling iterations as in \cite[Lemma~3.3]{R}). This cannot work in general: if $B=W$ is a subspace of codimension $k$, then $\tilde B=-W=W$ and $\mu_W*\mu_{\tilde B'}=\mu_W$ for \emph{every} $\tilde B'\subseteq W$, so the convolution-square energy on that side is $\|\mu_W*\mu_{\tilde B'}\|_2^2=\|\mu_W\|_2^2=\mu(W)^{-1}=2^k$ regardless of sifting. This is an obstruction to that energy-split method only, not a proof that an $O(dk^3)$ theorem is false (in that example, $A$ has a density increment on a $W$-coset at codimension $k$).
+\end{remark}
+
+\begin{remark}[Lower bound in $\F_2^n$]
+Let $W\le \F_2^n$ have codimension $k$, and let $A\subseteq \F_2^n$ be a random set containing each point off $W$ independently with probability $p=2^{-d}$ and each point of $W$ with probability $p(1+\varepsilon)$, with $n\gg k+d+\log(1/\varepsilon)$. By Chernoff bounds on sets of size $\ge 2^{n-k-d}$ and a union bound over the $2^{O(kn)}$ affine subspaces of codimension $\le k$, with high probability all relevant relative densities are within additive $o(1)$ of their expectations simultaneously. The witness $(B,C)=(W,W)$ (both of density $2^{-k}$) gives
+\[
+\langle \mu_A*\mu_W,\mu_W\rangle = \frac{\mu_W(A)}{\mu(A)} = \frac{1+\varepsilon}{1+\varepsilon 2^{-k}}+o(1)=:1+\varepsilon'.
+\]
+For an affine subspace $V'$ of codimension $j<k$, $|W\cap V'|/|V'|\le 2^{-(k-j)}$, so the relative density of $A$ on $V'$ is at most
+\[
+\frac{1+\varepsilon 2^{-(k-j)}}{1+\varepsilon 2^{-k}}+o(1).
+\]
+For $j\le k-4$ (in particular $k\ge 4$, and $2^{-(k-j)}\le 1/16$), multiplying the inequality $\frac{1+\varepsilon 2^{-(k-j)}}{1+\varepsilon 2^{-k}}<1+\frac{\varepsilon'}{8}$ through by $(1+\varepsilon 2^{-k})$ shows that the right side exceeds the left side by $\varepsilon/16+\frac{7}{8}\varepsilon 2^{-k}>0$, which absorbs the additive $o(1)$ for $n$ sufficiently large. Hence the conclusion of Theorem~\ref{thm:main} at increment $1+\varepsilon'/8$ requires codimension $r\ge k-3$ at this correlation threshold, so the linear dependence on $k$ cannot be removed. (For $q>2$, taking $W$ of codimension $m=\lfloor k/\log_2 q\rfloor$ keeps $\mu(W)\ge 2^{-k}$ and gives $r\ge m-\log_q 8$.)
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BS}
+T.~F. Bloom and O.~Sisask,
+\emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions},
+arXiv:2309.02353.
+
+\bibitem{KM}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for $3$-progressions},
+FOCS 2023; arXiv:2302.05537 (version v6; theorem numbering follows v6).
+
+\bibitem{KL}
+Z.~Kelley and X.~Lyu,
+\emph{More efficient sifting for grid norms, and applications to multiparty communication complexity},
+arXiv:2505.01587.
+
+\bibitem{FHHK}
+Y.~Filmus, H.~Hatami, K.~Hosseini, and E.~Kelman,
+\emph{Sparse graph counting and Kelley--Meka bounds for binary systems},
+FOCS 2024, pp.~1559--1578; arXiv:2311.12248.
+
+\bibitem{LLM}
+Y.~P. Liu, S.~Lovett, and K.~Mittal,
+\emph{Improved parallel repetition for GHZ-supported games via spreadness},
+arXiv:2602.09290v1.
+
+\bibitem{R}
+R.~Raghavan,
+\emph{Improved bounds for $3$-progressions},
+arXiv:2603.27045.
+
+\bibitem{SS}
+T.~Schoen and O.~Sisask,
+\emph{Roth's theorem for four variables and additive structures in sums of sparse sets},
+Forum of Mathematics, Sigma 4 (2016); arXiv:1408.2568.
+
+\bibitem{TV}
+T.~Tao and V.~H. Vu,
+\emph{Additive Combinatorics},
+Cambridge University Press, 2006.
+
+\end{thebibliography}
+
+\end{document}
