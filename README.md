@@ -1,8 +1,10 @@
+**I claim no guarantee on the correctness of any mathematical statement or proof in this repository.**
+
 # R5 note: a `dk^5` bound in Kelley–Meka's asymmetric structure-vs-pseudorandomness theorem
 
-> **STATUS: UNVERIFIED RESEARCH NOTE — NOT HAND-VERIFIED OR KERNEL-VERIFIED BY THE AUTHOR.**
+> **I claim no guarantee on the correctness of any mathematical statement or proof in this repository.**
 >
-> This note was derived by AI agents during research sessions directed by `allaunthefox` and reviewed by AI agent reviewers. **The author has not independently checked the proof by hand or by a Lean/other proof kernel. It is unrefereed. Do not cite it as established mathematics without independent verification.** The PDF and LaTeX repeat this notice on page 1.
+> AI-assisted derivation, unrefereed. The proof has **not** been independently hand-verified or kernel-verified by the author (or by any human referee), and novelty is not guaranteed. Do not cite or rely on it as established mathematics.
 
 ## What this is (and what it is not)
 
